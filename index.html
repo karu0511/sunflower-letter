@@ -5,7 +5,14 @@
 .reveal{margin-top:24px}.letter{white-space:pre-wrap}button:focus-visible{outline:2px solid #fff8e9;outline-offset:4px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="stars"></div><div class="glow"></div><main class="wrap">
 <header class="top"><div class="brand">✦ OUR LITTLE UNIVERSE</div><span>🌻</span></header>
-<section class="hero"><div class="sunflower">🌻</div><div class="eyebrow">A LITTLE SURPRISE, MADE WITH LOVE</div><h1>A New Year,<br><i>Still You.</i></h1><p>To my favorite person — here's a little place where our memories bloom and my heart gets to say what words sometimes can't.</p><button class="goldbtn reveal" id="open" aria-expanded="false" aria-controls="letterSection">Open your letter ♡</button></section>
+<section class="hero"><div class="sunflower">🌻</div><div class="eyebrow">A LITTLE SURPRISE, MADE WITH LOVE</div><h1>A New Year,<br><i>Still You.</i></h1><p>To my favorite person — here's a little place where our memories bloom and my heart gets to say what words sometimes can't.</p><button class="goldbtn reveal hidden" id="open" aria-expanded="false" aria-controls="letterSection">Open your letter ♡</button></section>
+<section class="panel center" id="countdownPanel">
+<div class="eyebrow">UNTIL A NEW CHAPTER BEGINS</div>
+<h2 class="section-title">Our next little forever</h2>
+<p class="muted">A new year is almost here. Something sweet is waiting.</p>
+<div class="count" id="countdown" role="timer" aria-label="Time until New Year"></div>
+<p class="small">The surprise is resting under the stars. 🌙</p>
+</section>
 <section class="panel hidden" id="letterSection"><div class="eyebrow center">FROM MY HEART</div><h2 class="section-title">Words I want you to keep.</h2><p class="section-sub">Take your time. These words are yours.</p><div class="letter">My love,
 
 As another year begins, I keep thinking about how lucky I am that our paths crossed. You make ordinary days feel softer, brighter, and a little more magical.
@@ -19,4 +26,29 @@ Happy New Year, my favorite person. No matter how many pages the calendar turns,
 With all my love,
 Your person. &#127803;❤️</div><div class="center" style="margin-top:20px"><div class="sunflower">🌻</div><h2 class="section-title" style="font-size:30px">It's still you. Always you.</h2><p class="muted">Happy New Year, my love. Here's to every sunrise, every silly moment, every little adventure — together.</p></div></section>
 <footer class="footer">MADE WITH A FULL HEART · FOR MY SUNFLOWER 🌻</footer></main>
-<script>document.getElementById('open').addEventListener('click',function(){document.getElementById('letterSection').classList.remove('hidden');this.setAttribute('aria-expanded','true');document.getElementById('letterSection').scrollIntoView({behavior:'smooth'});});</script></body></html>
+<script>const countdownDate = new Date('2027-01-01T00:00:00').getTime();
+const countdownPanel = document.getElementById('countdownPanel');
+const countdown = document.getElementById('countdown');
+const openButton = document.getElementById('open');
+function updateCountdown() {
+  const remaining = Math.max(0, countdownDate - Date.now());
+  if (remaining === 0) {
+    countdownPanel.classList.add('hidden');
+    openButton.classList.remove('hidden');
+    return;
+  }
+  const seconds = Math.floor(remaining / 1000);
+  const units = [
+    ['DAYS', Math.floor(seconds / 86400)],
+    ['HOURS', Math.floor(seconds / 3600) % 24],
+    ['MINUTES', Math.floor(seconds / 60) % 60],
+    ['SECONDS', seconds % 60]
+  ];
+  countdown.innerHTML = units.map(([label, value]) =>
+    '<div class="unit"><b>' + String(value).padStart(2, '0') + '</b><span>' + label + '</span></div>'
+  ).join('');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+document.getElementById('open').addEventListener('click',function(){document.getElementById('letterSection').classList.remove('hidden');this.setAttribute('aria-expanded','true');document.getElementById('letterSection').scrollIntoView({behavior:'smooth'});});</script></body></html>
+
