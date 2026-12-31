@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love Letter Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17251d;color:#fff8e9;font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:28px 18px 60px}h1,h2{font-family:Georgia,serif;color:#f4d98e}
+section{background:#223629;border:1px solid #756b45;border-radius:18px;padding:20px;margin:18px 0}
+label{display:block;margin:12px 0 5px}input,textarea,button{font:inherit}
+input,textarea{width:100%;padding:10px;border:1px solid #b7a572;border-radius:9px;background:#fff8e9;color:#342b1d}
+textarea{min-height:100px;resize:vertical}#letterText{min-height:300px}
+button{background:#e8c66d;color:#30291c;border:0;border-radius:24px;padding:10px 18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}a{color:#f4d98e}.photo{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.photo img{width:95px;height:75px;object-fit:cover;border-radius:8px}.photo input{flex:1;min-width:140px}
+.note{color:#d7c9a5;font-size:14px}#status{min-height:1.5em}
+</style>
+</head>
+<body><main>
+<a href="./">← Back to the letter</a>
+<h1>Love Letter Studio 🌻</h1>
+<p>Edit your page, then download the updated index.html and upload it to your GitHub repository.</p>
+<section>
+<h2>Words</h2>
+<label for="intro">Introduction</label><textarea id="intro"></textarea>
+<label for="letterText">Love letter</label><textarea id="letterText"></textarea>
+<label for="endText">Closing message</label><textarea id="endText"></textarea>
+</section>
+<section>
+<h2>Our photos</h2>
+<label for="photos">Add photos</label><input id="photos" type="file" accept="image/*" multiple>
+<p class="note">Photos are embedded in the downloaded page. Large photos increase its size. Only publish photos you both agree to share publicly.</p>
+<div id="photoList"></div>
+</section>
+<section>
+<h2>Export</h2>
+<p class="note">Changes stay in this editing session until you download and publish the file. Anyone with the published page link can view its contents.</p>
+<button id="download" disabled>Download updated index.html</button>
+<p id="status" role="status">Loading the current letter…</p>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+let page, photos = [], reading = false;
+function drawPhotos() {
+  const list = byId('photoList');
+  list.replaceChildren();
+  photos.forEach((photo, index) => {
+    const row = document.createElement('div'); row.className = 'photo';
+    const image = document.createElement('img'); image.src = photo.src; image.alt = 'Photo preview';
+    const caption = document.createElement('input'); caption.value = photo.caption;
+    caption.placeholder = 'Photo caption'; caption.setAttribute('aria-label','Photo caption');
+    caption.oninput = () => { photo.caption = caption.value; };
+    const remove = document.createElement('button'); remove.textContent = 'Remove';
+    remove.onclick = () => { photos.splice(index, 1); drawPhotos(); };
+    row.append(image, caption, remove); list.append(row);
+  });
+}
+fetch('./index.html', {cache:'no-store'}).then(response => {
+  if (!response.ok) throw new Error('Could not load the letter');
+  return response.text();
+}).then(source => {
+  page = new DOMParser().parseFromString(source, 'text/html');
+  byId('intro').value = page.querySelector('.hero p').textContent;
+  byId('letterText').value = page.querySelector('.letter').textContent;
+  byId('endText').value = page.querySelector('#letterSection .center p').textContent;
+  photos = Array.from(page.querySelectorAll('#photoGallery figure')).map(figure => ({
+    src: figure.querySelector('img').getAttribute('src'),
+    caption: figure.querySelector('figcaption')?.textContent || ''
+  }));
+  drawPhotos(); byId('download').disabled = false; byId('status').textContent = 'Ready to edit.';
+}).catch(() => { byId('status').textContent = 'Could not load index.html. Reload the studio to try again.'; });
+byId('photos').onchange = async event => {
+  reading = true; byId('download').disabled = true;
+  try {
+    for (const file of event.target.files) {
+      if (!file.type.startsWith('image/')) continue;
+      const src = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file);
+      });
+      photos.push({src, caption:''});
+    }
+    drawPhotos(); byId('status').textContent = 'Photos added to this session.';
+  } catch { byId('status').textContent = 'A photo could not be read. Try another file.'; }
+  finally { reading = false; event.target.value = ''; byId('download').disabled = !page; }
+};
+byId('download').onclick = () => {
+  if (!page || reading) return;
+  const output = page.cloneNode(true);
+  output.querySelector('.hero p').textContent = byId('intro').value;
+  output.querySelector('.letter').textContent = byId('letterText').value;
+  output.querySelector('#letterSection .center p').textContent = byId('endText').value;
+  output.querySelector('#photoGallery')?.remove();
+  if (photos.length) {
+    const gallery = output.createElement('section'); gallery.id = 'photoGallery';
+    gallery.className = 'panel'; gallery.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px';
+    photos.forEach(photo => {
+      const figure = output.createElement('figure'); figure.style.cssText = 'margin:0;background:#fff8e9;color:#342b1d;padding:10px;border-radius:8px';
+      const image = output.createElement('img'); image.src = photo.src; image.alt = photo.caption || 'Our memory';
+      image.style.cssText = 'width:100%;height:190px;object-fit:cover';
+      const caption = output.createElement('figcaption'); caption.textContent = photo.caption;
+      figure.append(image, caption); gallery.append(figure);
+    });
+    output.querySelector('#letterSection').prepend(gallery);
+  }
+  const blob = new Blob(['<!doctype html>\n' + output.documentElement.outerHTML], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob); const link = document.createElement('a');
+  link.href = url; link.download = 'index.html'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  byId('status').textContent = 'Downloaded. Upload index.html to the repository to publish your changes.';
+};
+</script>
+</body>
+</html>
