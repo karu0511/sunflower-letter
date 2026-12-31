@@ -15,7 +15,7 @@ button{background:#e8c66d;color:#30291c;border:0;border-radius:24px;padding:10px
 button:disabled{opacity:.5;cursor:default}a{color:#f4d98e}.photo{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
 .photo img{width:95px;height:75px;object-fit:cover;border-radius:8px}.photo input{flex:1;min-width:140px}
 .note{color:#d7c9a5;font-size:14px}#status{min-height:1.5em}
-#photoList{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px;padding:20px 3px}
+#photoList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:20px 3px;max-width:580px;margin:auto}
 #photoList .photo{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:9px;background:#fff8e9;color:#342b1d;border-radius:4px;box-shadow:0 8px 18px #0004;transform:rotate(-2deg)}
 #photoList .photo:nth-child(even){transform:rotate(2deg)}
 #photoList .photo img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:1px}
@@ -48,7 +48,7 @@ button:disabled{opacity:.5;cursor:default}a{color:#f4d98e}.photo{display:flex;ga
 <section>
 <h2>Our photos</h2>
 <label for="photos">Add photos</label><input id="photos" type="file" accept="image/*" multiple>
-<p class="note">Photos are embedded in the downloaded page. Large photos increase its size. Only publish photos you both agree to share publicly.</p>
+<p class="note">Add four or more photos for your romantic collage. Photos are embedded in the downloaded page. Large photos increase its size. Only publish photos you both agree to share publicly.</p>
 <div id="photoList"></div>
 </section>
 <section>
