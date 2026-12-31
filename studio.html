@@ -15,6 +15,13 @@ button{background:#e8c66d;color:#30291c;border:0;border-radius:24px;padding:10px
 button:disabled{opacity:.5;cursor:default}a{color:#f4d98e}.photo{display:flex;gap:14px;align-items:center;margin:12px 0;flex-wrap:wrap}
 .photo img{width:95px;height:75px;object-fit:cover;border-radius:8px}.photo input{flex:1;min-width:140px}
 .note{color:#d7c9a5;font-size:14px}#status{min-height:1.5em}
+#photoList{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px;padding:20px 3px}
+#photoList .photo{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:9px;background:#fff8e9;color:#342b1d;border-radius:4px;box-shadow:0 8px 18px #0004;transform:rotate(-2deg)}
+#photoList .photo:nth-child(even){transform:rotate(2deg)}
+#photoList .photo img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:1px}
+#photoList .photo input{min-width:0;flex:none}
+#photoList .photo button{align-self:center;padding:6px 12px}
+@media(prefers-reduced-motion:reduce){#photoList .photo{transform:none}}
 </style>
 </head>
 <body><main>
@@ -126,11 +133,10 @@ byId('download').onclick = () => {
   output.querySelector('#photoGallery')?.remove();
   if (photos.length) {
     const gallery = output.createElement('section'); gallery.id = 'photoGallery';
-    gallery.className = 'panel'; gallery.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px';
+    const heading = output.createElement('h3'); heading.textContent = 'Our little moments ♡'; gallery.append(heading);
     photos.forEach(photo => {
-      const figure = output.createElement('figure'); figure.style.cssText = 'margin:0;background:#fff8e9;color:#342b1d;padding:10px;border-radius:8px';
+      const figure = output.createElement('figure');
       const image = output.createElement('img'); image.src = photo.src; image.alt = photo.caption || 'Our memory';
-      image.style.cssText = 'width:100%;height:190px;object-fit:cover';
       const caption = output.createElement('figcaption'); caption.textContent = photo.caption;
       figure.append(image, caption); gallery.append(figure);
     });
