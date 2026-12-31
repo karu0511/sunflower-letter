@@ -26,6 +26,7 @@ button:disabled{opacity:.5;cursor:default}a{color:#f4d98e}.photo{display:flex;ga
 <label for="intro">Introduction</label><textarea id="intro"></textarea>
 <label for="letterText">Love letter</label><textarea id="letterText"></textarea>
 <label for="endText">Closing message</label><textarea id="endText"></textarea>
+<label for="dateText">Countdown date and time (visitor's local time)</label><input id="dateText" type="datetime-local" required>
 </section>
 <section>
 <h2>Our photos</h2>
@@ -65,6 +66,8 @@ fetch('./index.html', {cache:'no-store'}).then(response => {
   byId('intro').value = page.querySelector('.hero p').textContent;
   byId('letterText').value = page.querySelector('.letter').textContent;
   byId('endText').value = page.querySelector('#letterSection .center p').textContent;
+  const timerScript = Array.from(page.scripts).find(script => script.textContent.includes('const countdownDate ='));
+  byId('dateText').value = timerScript?.textContent.match(/new Date\('([^']+)'\)/)?.[1].slice(0,16) || '2027-01-01T00:00';
   photos = Array.from(page.querySelectorAll('#photoGallery figure')).map(figure => ({
     src: figure.querySelector('img').getAttribute('src'),
     caption: figure.querySelector('figcaption')?.textContent || ''
@@ -92,6 +95,9 @@ byId('download').onclick = () => {
   output.querySelector('.hero p').textContent = byId('intro').value;
   output.querySelector('.letter').textContent = byId('letterText').value;
   output.querySelector('#letterSection .center p').textContent = byId('endText').value;
+  if (!byId('dateText').value) { byId('dateText').reportValidity(); return; }
+  const timerScript = Array.from(output.scripts).find(script => script.textContent.includes('const countdownDate ='));
+  if (timerScript) timerScript.textContent = timerScript.textContent.replace(/new Date\('[^']+'\)/, "new Date('" + byId('dateText').value + "')");
   output.querySelector('#photoGallery')?.remove();
   if (photos.length) {
     const gallery = output.createElement('section'); gallery.id = 'photoGallery';

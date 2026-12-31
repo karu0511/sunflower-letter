@@ -33,7 +33,9 @@ const openButton = document.getElementById('open');
 function updateCountdown() {
   const remaining = Math.max(0, countdownDate - Date.now());
   if (remaining === 0) {
-    countdownPanel.classList.add('hidden');
+    countdownPanel.querySelector('.muted').textContent = 'Happy New Year! Your letter is ready.';
+    countdownPanel.querySelector('.small').textContent = 'The new chapter begins. 🌻';
+    countdown.innerHTML = ['DAYS','HOURS','MINUTES','SECONDS'].map(label => '<div class="unit"><b>00</b><span>' + label + '</span></div>').join('');
     openButton.classList.remove('hidden');
     return;
   }
@@ -51,4 +53,3 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000);
 document.getElementById('open').addEventListener('click',function(){document.getElementById('letterSection').classList.remove('hidden');this.setAttribute('aria-expanded','true');document.getElementById('letterSection').scrollIntoView({behavior:'smooth'});});</script></body></html>
-
