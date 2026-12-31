@@ -5,13 +5,23 @@
 .reveal{margin-top:24px}.letter{white-space:pre-wrap}button:focus-visible{outline:2px solid #fff8e9;outline-offset:4px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="stars"></div><div class="glow"></div><main class="wrap">
 <header class="top"><div class="brand">✦ OUR LITTLE UNIVERSE</div><span>🌻</span></header>
-<section class="hero"><div class="sunflower">🌻</div><div class="eyebrow">A LITTLE SURPRISE, MADE WITH LOVE</div><h1>A New Year,<br><i>Still You.</i></h1><p>To my favorite person — here's a little place where our memories bloom and my heart gets to say what words sometimes can't.</p><button class="goldbtn reveal hidden" id="open" aria-expanded="false" aria-controls="letterSection">Open your letter ♡</button></section>
+<section class="hero"><div class="sunflower">🌻</div><div class="eyebrow">A LITTLE SURPRISE, MADE WITH LOVE</div><h1>A New Year,<br><i>Still You.</i></h1><p>To my favorite person — here's a little place where our memories bloom and my heart gets to say what words sometimes can't.</p><button class="goldbtn reveal hidden" id="open" aria-expanded="false" aria-controls="quizPanel">Start anniversary quiz ♡</button></section>
 <section class="panel center" id="countdownPanel">
 <div class="eyebrow">UNTIL A NEW CHAPTER BEGINS</div>
 <h2 class="section-title">Our next little forever</h2>
 <p class="muted">A new year is almost here. Something sweet is waiting.</p>
 <div class="count" id="countdown" role="timer" aria-label="Time until New Year"></div>
 <p class="small">The surprise is resting under the stars. 🌙</p>
+</section>
+<section class="panel center hidden" id="quizPanel">
+<div class="eyebrow">A LITTLE ANNIVERSARY QUIZ</div>
+<h2 class="section-title" id="quizQuestion">Which date is our anniversary?</h2>
+<div id="quizChoices" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0" data-answer="0">
+<button class="outline" type="button">November 4</button>
+<button class="outline" type="button">October 4</button>
+<button class="outline" type="button">December 4</button>
+</div>
+<p class="small" id="quizHint" role="status">Choose an answer to reveal the letter.</p>
 </section>
 <section class="panel hidden" id="letterSection"><div class="eyebrow center">FROM MY HEART</div><h2 class="section-title">Words I want you to keep.</h2><p class="section-sub">Take your time. These words are yours.</p><div class="letter">My love,
 
@@ -52,4 +62,23 @@ function updateCountdown() {
 }
 updateCountdown();
 setInterval(updateCountdown, 1000);
-document.getElementById('open').addEventListener('click',function(){document.getElementById('letterSection').classList.remove('hidden');this.setAttribute('aria-expanded','true');document.getElementById('letterSection').scrollIntoView({behavior:'smooth'});});</script></body></html>
+openButton.addEventListener('click', function() {
+  const quiz = document.getElementById('quizPanel');
+  quiz.classList.remove('hidden');
+  this.setAttribute('aria-expanded', 'true');
+  quiz.scrollIntoView({behavior:'smooth'});
+});
+const choices = document.getElementById('quizChoices');
+choices.querySelectorAll('button').forEach((button, index) => {
+  button.addEventListener('click', () => {
+    if (index !== Number(choices.dataset.answer)) {
+      document.getElementById('quizHint').textContent = 'Almost! Try another answer. 💛';
+      return;
+    }
+    document.getElementById('quizPanel').classList.add('hidden');
+    const letter = document.getElementById('letterSection');
+    letter.classList.remove('hidden');
+    letter.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script></body></html>
